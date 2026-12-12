@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Live Workout | FitAI</title>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="topbar">
+
+        <a class="brand" href="dashboard.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a class="active" href="workout.html">Workout</a>
+            <a href="history.html">History</a>
+            <a href="profile.html">Profile</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="wrap">
+
+        <span class="eyebrow">LIVE SESSION · INTERFACE PREVIEW</span>
+
+        <h1 class="heading" id="exerciseTitle">
+            Workout
+        </h1>
+
+        <p class="muted">
+            Training session screen with exercise targets and repetition tracking.
+        </p>
+
+        <div class="grid grid-2">
+
+            <!-- Camera Preview Section -->
+            <div class="camera">
+
+                <span class="camera-status">
+                    ● CAMERA PREVIEW OFFLINE
+                </span>
+
+                <div>
+                    <div class="camera-symbol">◉</div>
+
+                    <p class="muted">
+                        Camera / pose-detection area
+                    </p>
+
+                    <button
+                        class="btn ghost small"
+                        onclick="cameraNotice()">
+                        Test camera access
+                    </button>
+                </div>
+
+                <div class="scan"></div>
+
+            </div>
+
+            <!-- Rep Counter Section -->
+            <div class="panel">
+
+                <span class="eyebrow">
+                    REP COUNTER · DEMO
+                </span>
+
+                <div class="rep-number" id="repCount">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    Reps recorded
+                </div>
+
+                <!-- Workout Targets -->
+                <div class="metric-row">
+
+                    <div class="metric-box">
+                        <div class="stat" id="targetSets">3</div>
+                        <div class="stat-label">Target sets</div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="stat" id="targetReps">10</div>
+                        <div class="stat-label">Target reps</div>
+                    </div>
+
+                </div>
+
+                <p id="coachMessage" class="muted">
+                    Ready when you are. Use the button to simulate a rep.
+                </p>
+
+                <!-- Workout Actions -->
+                <div class="actions">
+
+                    <button class="btn" onclick="addRep()">
+                        ＋ Add demo rep
+                    </button>
+
+                    <button class="btn ghost" onclick="endWorkout()">
+                        End session
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2026 FITAI
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+
+    <script>
+        requireLogin();
+
+        let s = JSON.parse(
+            sessionStorage.getItem('aigym_session') || 'null'
+        );
+
+        if (!s) {
+
+            location.href = 'workout.html';
+
+        } else {
+
+            document.querySelector('#exerciseTitle').textContent =
+                s.exercise;
+
+            document.querySelector('#targetSets').textContent =
+                s.sets;
+
+            document.querySelector('#targetReps').textContent =
+                s.reps;
+
+            document.querySelector('#repCount').textContent =
+                s.count || 0;
+
+        }
+
+        function cameraNotice() {
+            alert('Camera analysis is currently unavailable.');
+        }
+    </script>
+
+</body>
+
+</html>

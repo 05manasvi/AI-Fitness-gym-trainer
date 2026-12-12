@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account | FitAI</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a class="brand" href="../LandingPage/index.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="auth">
+        <form class="auth-card" onsubmit="signup(event)">
+
+            <span class="eyebrow">GET STARTED</span>
+
+            <h1>
+                Build your<br>
+                <i>better routine.</i>
+            </h1>
+
+            <p class="muted">
+                Create a demo profile to explore the pages.
+            </p>
+
+            <div class="field">
+                <label for="newname">Your name</label>
+                <input
+                    id="newname"
+                    required
+                    placeholder="Enter your name"
+                >
+            </div>
+
+            <div class="field">
+                <label for="newpass">Password</label>
+                <input
+                    id="newpass"
+                    type="password"
+                    placeholder="Choose a password"
+                >
+            </div>
+
+            <button
+                class="btn"
+                type="submit"
+                style="width: 100%;"
+            >
+                Create profile →
+            </button>
+
+            <p class="muted" style="text-align: center; margin-top: 20px;">
+                Already registered?
+                <a style="color: var(--amber);" href="login.html">
+                    Login
+                </a>
+            </p>
+
+            <div class="notice">
+                Demo only: account details are not sent to a server.
+            </div>
+
+        </form>
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

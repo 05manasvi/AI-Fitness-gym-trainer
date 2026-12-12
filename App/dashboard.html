@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Dashboard | FitAI</title>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="topbar">
+
+        <a class="brand" href="dashboard.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a class="active" href="dashboard.html">Dashboard</a>
+            <a href="workout.html">Workout</a>
+            <a href="history.html">History</a>
+            <a href="profile.html">Profile</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="wrap">
+
+        <span class="eyebrow">YOUR TRAINING SPACE</span>
+
+        <h1 class="heading">
+            Welcome back, <span id="welcome"></span>.
+        </h1>
+
+        <p class="muted">
+            Plan a session, track your practice, and keep building consistency.
+        </p>
+
+        <!-- Workout Statistics -->
+        <div class="metric-row">
+
+            <div class="metric-box">
+                <div class="stat" id="totalWorkouts">0</div>
+                <div class="stat-label">Sessions logged</div>
+            </div>
+
+            <div class="metric-box">
+                <div class="stat" id="totalReps">0</div>
+                <div class="stat-label">Reps recorded</div>
+            </div>
+
+            <div class="metric-box">
+                <div class="stat" id="totalSets">0</div>
+                <div class="stat-label">Sets recorded</div>
+            </div>
+
+        </div>
+
+        <!-- Dashboard Navigation Cards -->
+        <div class="grid grid-3">
+
+            <a class="panel" href="workout.html">
+                <span class="exercise-icon">◉</span>
+
+                <h3>Start a workout</h3>
+
+                <p>
+                    Choose an exercise, set your target, and open the training screen.
+                </p>
+
+                <span class="eyebrow">PLAN SESSION →</span>
+            </a>
+
+            <a class="panel" href="history.html">
+                <span class="exercise-icon">▤</span>
+
+                <h3>Workout history</h3>
+
+                <p>
+                    Review the sessions you have saved in this browser.
+                </p>
+
+                <span class="eyebrow">VIEW HISTORY →</span>
+            </a>
+
+            <a class="panel" href="profile.html">
+                <span class="exercise-icon">◎</span>
+
+                <h3>Your profile</h3>
+
+                <p>
+                    View your demo profile and manage your local session.
+                </p>
+
+                <span class="eyebrow">OPEN PROFILE →</span>
+            </a>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2026 FITAI
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+
+    <script>
+        requireLogin();
+
+        document.querySelector('#welcome').textContent = readUser();
+
+        const h = getHistory();
+
+        document.querySelector('#totalWorkouts').textContent = h.length;
+
+        document.querySelector('#totalReps').textContent =
+            h.reduce((a, x) => a + (+x.reps || 0), 0);
+
+        document.querySelector('#totalSets').textContent =
+            h.reduce((a, x) => a + (+x.sets || 0), 0);
+    </script>
+
+</body>
+
+</html>
