@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout planner | FitAI</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a class="brand" href="dashboard.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a class="" href="dashboard.html">Dashboard</a>
+            <a class="active" href="workout.html">Workout</a>
+            <a class="" href="history.html">History</a>
+            <a class="" href="profile.html">Profile</a>
+            <a href="#" onclick="logout(); return false">Logout</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+
+        <span class="eyebrow">WORKOUT PLANNER</span>
+
+        <h1 class="heading">
+            Set your <i>session.</i>
+        </h1>
+
+        <p class="muted">
+            Choose one of the exercises supported by the original AI Gym Coach project.
+        </p>
+
+        <div class="grid grid-3" id="exerciseCards">
+
+            <div class="panel exercise-card selected"
+                 data-value="Squats"
+                 onclick="pick(this)">
+                <div class="exercise-icon">▤</div>
+                <h3>Squats</h3>
+                <p>Lower-body movement practice.</p>
+            </div>
+
+            <div class="panel exercise-card"
+                 data-value="Push-ups"
+                 onclick="pick(this)">
+                <div class="exercise-icon">↗</div>
+                <h3>Push-ups</h3>
+                <p>Upper-body movement practice.</p>
+            </div>
+
+            <div class="panel exercise-card"
+                 data-value="Biceps Curls (Dumbbell)"
+                 onclick="pick(this)">
+                <div class="exercise-icon">⌁</div>
+                <h3>Biceps Curls</h3>
+                <p>Arm movement practice.</p>
+            </div>
+
+            <div class="panel exercise-card"
+                 data-value="Shoulder Press"
+                 onclick="pick(this)">
+                <div class="exercise-icon">⇧</div>
+                <h3>Shoulder Press</h3>
+                <p>Shoulder movement practice.</p>
+            </div>
+
+            <div class="panel exercise-card"
+                 data-value="Lunges"
+                 onclick="pick(this)">
+                <div class="exercise-icon">⌖</div>
+                <h3>Lunges</h3>
+                <p>Balance and lower-body practice.</p>
+            </div>
+
+        </div>
+
+        <input type="hidden" id="exercise" value="Squats">
+
+        <div class="panel" style="margin-top: 22px;">
+
+            <h3>Session targets</h3>
+
+            <div class="grid grid-2">
+
+                <div class="field">
+                    <label for="sets">Number of sets</label>
+                    <input
+                        id="sets"
+                        type="number"
+                        min="1"
+                        max="20"
+                        value="3"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="reps">Reps per set</label>
+                    <input
+                        id="reps"
+                        type="number"
+                        min="1"
+                        max="50"
+                        value="10"
+                    >
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button class="btn" onclick="startWorkout()">
+                    Start workout →
+                </button>
+
+                <a class="btn ghost" href="dashboard.html">
+                    Cancel
+                </a>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            Choose a comfortable target. This demo does not evaluate your movement or provide medical or personalised exercise advice.
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 FITAI
+    </footer>
+
+    <script src="app.js"></script>
+
+    <script>
+        requireLogin();
+
+        function pick(el) {
+            document.querySelectorAll('.exercise-card').forEach(x => {
+                x.classList.remove('selected');
+            });
+
+            el.classList.add('selected');
+
+            document.querySelector('#exercise').value = el.dataset.value;
+        }
+    </script>
+
+</body>
+</html>

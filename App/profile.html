@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Profile | FitAI</title>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="topbar">
+
+        <a class="brand" href="dashboard.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="workout.html">Workout</a>
+            <a href="history.html">History</a>
+            <a class="active" href="profile.html">Profile</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Profile Content -->
+    <main class="wrap">
+
+        <span class="eyebrow">ACCOUNT</span>
+
+        <h1 class="heading">
+            Your <i>profile.</i>
+        </h1>
+
+        <div class="grid grid-2">
+
+            <!-- Profile Information -->
+            <section class="panel">
+
+                <div class="exercise-icon">◎</div>
+
+                <h3 id="profileName">Guest</h3>
+
+                <p class="muted">
+                    Local demo profile
+                </p>
+
+                <!-- Edit Display Name -->
+                <div class="field">
+
+                    <label>Display name</label>
+
+                    <input
+                        id="editName"
+                        placeholder="Your name"
+                    >
+
+                </div>
+
+                <button class="btn" onclick="updateName()">
+                    Save profile
+                </button>
+
+            </section>
+
+            <!-- Local Data Information -->
+            <section class="panel">
+
+                <span class="eyebrow">LOCAL DATA</span>
+
+                <h3>Browser-only prototype</h3>
+
+                <p>
+                    Your demo name and workout history are saved in this
+                    browser using local storage.
+                </p>
+
+                <div class="actions">
+
+                    <a class="btn ghost" href="history.html">
+                        View history
+                    </a>
+
+                    <button class="btn ghost" onclick="logout()">
+                        Logout
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2026 FITAI
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+
+    <script>
+        requireLogin();
+
+        document.querySelector('#profileName').textContent = readUser();
+
+        document.querySelector('#editName').value = readUser();
+
+        function updateName() {
+
+            const n = document.querySelector('#editName').value.trim();
+
+            if (!n) {
+                alert('Enter a name.');
+                return;
+            }
+
+            localStorage.setItem('aigym_user', n);
+
+            document.querySelector('#profileName').textContent = n;
+
+            alert('Demo profile updated.');
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Workout History | FitAI</title>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="topbar">
+
+        <a class="brand" href="dashboard.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="workout.html">Workout</a>
+            <a class="active" href="history.html">History</a>
+            <a href="profile.html">Profile</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="wrap">
+
+        <span class="eyebrow">YOUR ACTIVITY</span>
+
+        <h1 class="heading">
+            Workout <i>history.</i>
+        </h1>
+
+        <p class="muted">
+            Sessions completed in this browser are listed here.
+        </p>
+
+        <!-- Recent Workout Sessions -->
+        <div class="panel">
+
+            <div class="actions" style="justify-content: space-between; margin-top: 0;">
+
+                <h3>Recent sessions</h3>
+
+                <button
+                    class="btn ghost small"
+                    onclick="clearHistory()">
+                    Clear history
+                </button>
+
+            </div>
+
+            <div id="historyTable"></div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2026 FITAI
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+
+    <script>
+        requireLogin();
+
+        const h = getHistory();
+        const target = document.querySelector('#historyTable');
+
+        if (!h.length) {
+
+            target.innerHTML = `
+                <div class="empty">
+                    No workout history yet.
+                    <br>
+                    <a
+                        style="color: var(--amber)"
+                        href="workout.html">
+                        Plan your first session →
+                    </a>
+                </div>
+            `;
+
+        } else {
+
+            target.innerHTML = `
+                <div style="overflow: auto">
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Exercise</th>
+                                <th>Reps</th>
+                                <th>Sets</th>
+                                <th>Duration</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${h.map(x => `
+                                <tr>
+                                    <td>${x.exercise}</td>
+                                    <td>${x.reps}</td>
+                                    <td>${x.sets}</td>
+                                    <td>${x.duration} min</td>
+                                    <td>${x.date}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+
+                    </table>
+                </div>
+            `;
+
+        }
+    </script>
+
+</body>
+
+</html>

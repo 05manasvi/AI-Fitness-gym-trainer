@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Login | FitAI</title>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="topbar">
+
+        <a class="brand" href="../LandingPage/index.html">
+            <b>(</b> FITAI <b>)</b>
+        </a>
+
+        <nav class="nav">
+            <a href="../LandingPage/index.html">Home</a>
+            <a href="signup.html">Create account</a>
+        </nav>
+
+    </header>
+
+    <!-- Login Section -->
+    <main class="auth">
+
+        <form class="auth-card" onsubmit="login(event)">
+
+            <span class="eyebrow">
+                WELCOME BACK
+            </span>
+
+            <h1>
+                Your training<br>
+                <i>starts here.</i>
+            </h1>
+
+            <p class="muted">
+                Sign in to open your personal workout dashboard.
+            </p>
+
+            <!-- Username Field -->
+            <div class="field">
+
+                <label for="username">Username</label>
+
+                <input
+                    id="username"
+                    autocomplete="username"
+                    placeholder="Enter your name"
+                    required
+                >
+
+            </div>
+
+            <!-- Password Field -->
+            <div class="field">
+
+                <label for="password">Password</label>
+
+                <input
+                    id="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Any demo password"
+                >
+
+            </div>
+
+            <!-- Login Button -->
+            <button
+                class="btn"
+                type="submit"
+                style="width: 100%">
+                Login →
+            </button>
+
+            <!-- Sign Up Link -->
+            <p
+                class="muted"
+                style="text-align: center; margin-top: 20px">
+
+                New here?
+
+                <a
+                    style="color: var(--amber)"
+                    href="signup.html">
+                    Create an account
+                </a>
+
+            </p>
+
+        </form>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+
+</body>
+
+</html>
