@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Register — FITAI AI Gym Coach{% endblock %}
+
+{% block shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{{ url_for('auth.index') }}" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+        </svg>
+      </span>
+      <span>FIT<span class="accent-dot">AI</span></span>
+    </a>
+    <div class="public-nav-actions">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Already have an account? Login</a>
+    </div>
+  </div>
+</header>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="badge badge-lime">Get Started</span>
+      <h1>Create Your FITAI Account</h1>
+      <p>Passwords are securely hashed and stored locally in SQLite.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          class="form-control"
+          placeholder="Jordan Patel"
+          value="{{ form_values.get('name', '') }}"
+          required
+          minlength="2"
+          maxlength="80"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          placeholder="jordan@example.com"
+          value="{{ form_values.get('email', '') }}"
+          required
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="jordan_fit"
+          value="{{ form_values.get('username', '') }}"
+          required
+          minlength="3"
+          maxlength="30"
+          autocomplete="username"
+        />
+        <span class="form-hint">3–30 characters: letters, numbers, _, ., or -</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Minimum 6 characters"
+          required
+          minlength="6"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          class="form-control"
+          placeholder="Re-enter password"
+          required
+          autocomplete="new-password"
+        />
+      </div>
+
+      <div id="registerClientError" class="form-error" style="margin-bottom:0.85rem;display:none;"></div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already registered? <a href="{{ url_for('auth.login') }}">Log in here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("registerForm").addEventListener("submit", (e) => {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const pw = document.getElementById("password").value;
+    const cpw = document.getElementById("confirm_password").value;
+    const err = document.getElementById("registerClientError");
+
+    let msg = "";
+    if (name.length < 2) msg = "Full name must be at least 2 characters.";
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = "Please enter a valid email address.";
+    else if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) msg = "Username must be 3–30 characters (letters, numbers, _, ., -).";
+    else if (pw.length < 6) msg = "Password must be at least 6 characters.";
+    else if (pw !== cpw) msg = "Passwords do not match.";
+
+    if (msg) {
+      e.preventDefault();
+      err.textContent = msg;
+      err.style.display = "block";
+    } else {
+      err.style.display = "none";
+    }
+  });
+</script>
+{% endblock %}

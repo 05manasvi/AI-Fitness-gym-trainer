@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Login — FITAI AI Gym Coach{% endblock %}
+
+{% block shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{{ url_for('auth.index') }}" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+        </svg>
+      </span>
+      <span>FIT<span class="accent-dot">AI</span></span>
+    </a>
+    <div class="public-nav-actions">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm">Create Account</a>
+    </div>
+  </div>
+</header>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="badge badge-lime">Welcome Back</span>
+      <h1>Sign in to FITAI</h1>
+      <p>Continue tracking your workouts and live AI sessions.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" id="loginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="identifier">Email or Username</label>
+        <input
+          type="text"
+          id="identifier"
+          name="identifier"
+          class="form-control"
+          placeholder="you@example.com or athlete"
+          value="{{ identifier or '' }}"
+          required
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        />
+      </div>
+
+      <div id="loginClientError" class="form-error" style="margin-bottom:0.85rem;display:none;"></div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Log In</button>
+    </form>
+
+    <div class="auth-footer">
+      New to FITAI? <a href="{{ url_for('auth.register') }}">Create an account</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    const id = document.getElementById("identifier").value.trim();
+    const pw = document.getElementById("password").value;
+    const err = document.getElementById("loginClientError");
+    if (!id || !pw) {
+      e.preventDefault();
+      err.textContent = "Please enter both your email/username and password.";
+      err.style.display = "block";
+    } else {
+      err.style.display = "none";
+    }
+  });
+</script>
+{% endblock %}
