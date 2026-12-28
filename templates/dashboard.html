@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FITAI AI Gym Coach{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Welcome back, <span class="text-accent">{{ g.user['name'].split()[0] }}</span></h1>
+    <p>Live overview calculated directly from your saved SQLite workout history.</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a href="{{ url_for('workout.workout_catalog_page') }}" class="btn btn-secondary">Browse Exercises</a>
+    <a href="{{ url_for('workout.live_workout_page') }}" class="btn btn-primary">Start AI Workout</a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<section class="kpi-grid" aria-label="Workout Statistics">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span>Total Workouts</span>
+      <span class="kpi-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+      </span>
+    </div>
+    <div class="kpi-value" id="kpiTotalWorkouts">{{ analytics.summary.total_workouts }}</div>
+    <div class="kpi-foot">Saved sessions in database</div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span>Completed Reps</span>
+      <span class="kpi-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+    </div>
+    <div class="kpi-value" id="kpiTotalReps">{{ analytics.summary.total_reps }}</div>
+    <div class="kpi-foot">Verified full-cycle repetitions</div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span>Total Duration</span>
+      <span class="kpi-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+    </div>
+    <div class="kpi-value" id="kpiTotalDuration">{{ analytics.summary.total_duration_formatted }}</div>
+    <div class="kpi-foot">Active training time</div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span>Current Streak</span>
+      <span class="kpi-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </span>
+    </div>
+    <div class="kpi-value" id="kpiStreak">{{ analytics.summary.streak_days }}<span style="font-size:1.1rem;color:var(--text-muted);margin-left:0.25rem;">d</span></div>
+    <div class="kpi-foot">Consecutive active days</div>
+  </div>
+</section>
+
+<!-- Charts Row -->
+<section class="charts-grid">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Weekly Workout Activity</h2>
+        <p class="card-subtitle">Completed repetitions over the last 7 days</p>
+      </div>
+      <span class="badge badge-lime">Live DB</span>
+    </div>
+    {% if analytics.has_data %}
+      <div class="chart-box">
+        <canvas id="weeklyChart" aria-label="Weekly workout activity chart"></canvas>
+      </div>
+      <div id="weeklyChartFallback" class="text-muted" style="display:none;font-size:0.86rem;text-align:center;padding:2rem;">
+        Chart.js could not be loaded (check your internet connection). Your real stats are shown in the cards and table below.
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:2.2rem 1rem;">
+        <div class="empty-state-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>No Activity Yet</h3>
+        <p>Complete your first AI-tracked workout to populate your 7-day activity graph.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Exercise Distribution</h2>
+        <p class="card-subtitle">Total repetitions by exercise</p>
+      </div>
+    </div>
+    {% if analytics.has_data %}
+      <div class="chart-box">
+        <canvas id="distributionChart" aria-label="Exercise distribution chart"></canvas>
+      </div>
+      <div id="distributionChartFallback" class="text-muted" style="display:none;font-size:0.86rem;text-align:center;padding:2rem;">
+        Chart.js could not be loaded.
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:2.2rem 1rem;">
+        <div class="empty-state-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l7 4"/></svg>
+        </div>
+        <h3>No Breakdown Yet</h3>
+        <p>Your exercise mix will appear here once you save a workout session.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Recent Activity -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Recent Workout Sessions</h2>
+      <p class="card-subtitle">Latest saved records from your account</p>
+    </div>
+    <a href="{{ url_for('workout.history_page') }}" class="btn btn-secondary btn-sm">View Full History</a>
+  </div>
+
+  {% if analytics.recent_sessions %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Reps</th>
+            <th>Sets</th>
+            <th>Duration</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recentSessionsBody">
+          {% for s in analytics.recent_sessions %}
+          <tr>
+            <td><strong>{{ s.exercise_name }}</strong></td>
+            <td class="mono">{{ s.total_reps }}</td>
+            <td class="mono">{{ s.total_sets }} / {{ s.target_sets }}</td>
+            <td class="mono">{{ s.duration_formatted }}</td>
+            <td class="text-secondary">{{ s.completed_at }}</td>
+            <td>
+              {% if s.status == 'completed' %}
+                <span class="badge badge-success">Completed</span>
+              {% elif s.status == 'partial' %}
+                <span class="badge badge-warning">Partial</span>
+              {% else %}
+                <span class="badge badge-danger">{{ s.status|capitalize }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+      </div>
+      <h3>Start Your First FITAI Session</h3>
+      <p>No workouts recorded for this account yet. Pick an exercise, turn on your webcam, and let MediaPipe track every rep.</p>
+      <a href="{{ url_for('workout.workout_catalog_page') }}" class="btn btn-primary">Choose an Exercise</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FITAI_DASHBOARD_DATA = {{ analytics | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
