@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Profile — FITAI AI Gym Coach{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Your Profile</h1>
+    <p>Manage your FITAI account details, credentials, and lifetime workout statistics.</p>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <!-- Account Summary -->
+  <section class="card">
+    <div class="profile-identity">
+      <div class="avatar avatar-lg" id="profileAvatar">{{ profile_user['name'][:1]|upper }}</div>
+      <div>
+        <h2 style="font-size:1.45rem;" id="profileNameHeading">{{ profile_user['name'] }}</h2>
+        <div class="text-secondary">@{{ profile_user['username'] }}</div>
+        <span class="badge badge-lime" style="margin-top:0.45rem;">Active Member</span>
+      </div>
+    </div>
+
+    <div class="detail-list" style="margin-bottom:1.6rem;">
+      <div class="detail-item"><span>Full Name</span><strong id="profileNameDetail">{{ profile_user['name'] }}</strong></div>
+      <div class="detail-item"><span>Email</span><strong>{{ profile_user['email'] }}</strong></div>
+      <div class="detail-item"><span>Username</span><strong class="mono">{{ profile_user['username'] }}</strong></div>
+      <div class="detail-item"><span>Member Since</span><strong class="text-secondary">{{ profile_user['created_at'] }}</strong></div>
+    </div>
+
+    <div class="grid-2" style="gap:0.75rem;margin-bottom:1.5rem;">
+      <div class="mini-stat">
+        <div class="label">Workouts</div>
+        <div class="val text-accent">{{ stats.total_workouts }}</div>
+      </div>
+      <div class="mini-stat">
+        <div class="label">Total Reps</div>
+        <div class="val">{{ stats.total_reps }}</div>
+      </div>
+      <div class="mini-stat">
+        <div class="label">Total Time</div>
+        <div class="val">{{ stats.total_duration_formatted }}</div>
+      </div>
+      <div class="mini-stat">
+        <div class="label">Favorite Lift</div>
+        <div class="val" style="font-size:0.95rem;">{{ stats.favorite_exercise }}</div>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="btn btn-danger btn-block">Log Out Securely</button>
+    </form>
+  </section>
+
+  <!-- Edit Account & Security -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:0.25rem;">Update Display Name</h2>
+      <p class="card-subtitle" style="margin-bottom:1.1rem;">Changes take effect immediately across your dashboard.</p>
+      <form id="updateNameForm">
+        <div class="form-group">
+          <label class="form-label" for="editNameInput">Full Name</label>
+          <input type="text" id="editNameInput" class="form-control" value="{{ profile_user['name'] }}" minlength="2" maxlength="80" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Name</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:0.25rem;">Change Password</h2>
+      <p class="card-subtitle" style="margin-bottom:1.1rem;">Stored securely using salted password hashing.</p>
+      <form id="changePasswordForm">
+        <div class="form-group">
+          <label class="form-label" for="currentPassword">Current Password</label>
+          <input type="password" id="currentPassword" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newPassword">New Password</label>
+          <input type="password" id="newPassword" class="form-control" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+          <input type="password" id="confirmNewPassword" class="form-control" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">Update Password</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("updateNameForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("editNameInput").value.trim();
+    try {
+      const res = await fetch("/api/profile/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        FITAI.toast(data.error || "Could not update name.", "error");
+        return;
+      }
+      document.getElementById("profileNameHeading").textContent = data.name;
+      document.getElementById("profileNameDetail").textContent = data.name;
+      document.getElementById("profileAvatar").textContent = data.name.charAt(0).toUpperCase();
+      FITAI.toast("Display name updated.", "success");
+    } catch (err) {
+      FITAI.toast("Network error updating profile.", "error");
+    }
+  });
+
+  document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = {
+      current_password: document.getElementById("currentPassword").value,
+      new_password: document.getElementById("newPassword").value,
+      confirm_password: document.getElementById("confirmNewPassword").value
+    };
+    try {
+      const res = await fetch("/api/profile/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        FITAI.toast(data.error || "Could not change password.", "error");
+        return;
+      }
+      e.target.reset();
+      FITAI.toast("Password updated securely.", "success");
+    } catch (err) {
+      FITAI.toast("Network error changing password.", "error");
+    }
+  });
+</script>
+{% endblock %}

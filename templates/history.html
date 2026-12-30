@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Workout History — FITAI AI Gym Coach{% endblock %}
+{% block page_title %}Workout History{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Workout History</h1>
+    <p>Every session recorded in your local SQLite database.</p>
+  </div>
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+    <span class="badge badge-lime">{{ summary.count }} session(s)</span>
+    <span class="badge">{{ summary.reps }} total reps</span>
+    <span class="badge">{{ summary.duration_formatted }}</span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.2rem;padding:1rem 1.25rem;">
+  <form method="GET" action="{{ url_for('workout.history_page') }}" class="filter-bar" style="margin-bottom:0;">
+    <select name="exercise" class="form-control" style="max-width:220px;" aria-label="Filter by exercise">
+      <option value="">All Exercises</option>
+      {% for ex in exercises %}
+        <option value="{{ ex.key }}" {% if exercise_filter == ex.key %}selected{% endif %}>{{ ex.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="form-control" style="max-width:190px;" aria-label="Filter by status">
+      <option value="">All Statuses</option>
+      <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+      <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>Partial</option>
+      <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Apply Filters</button>
+    {% if exercise_filter or status_filter %}
+      <a href="{{ url_for('workout.history_page') }}" class="btn btn-ghost btn-sm">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<section class="card">
+  {% if sessions %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Repetitions</th>
+            <th>Sets</th>
+            <th>Duration</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr id="history-row-{{ s.id }}">
+            <td><strong>{{ s.exercise_name }}</strong></td>
+            <td class="mono">{{ s.total_reps }}</td>
+            <td class="mono">{{ s.total_sets }} / {{ s.target_sets }}</td>
+            <td class="mono">{{ s.duration_formatted }}</td>
+            <td class="text-secondary">{{ s.completed_at }}</td>
+            <td>
+              {% if s.status == 'completed' %}
+                <span class="badge badge-success">Completed</span>
+              {% elif s.status == 'partial' %}
+                <span class="badge badge-warning">Partial</span>
+              {% else %}
+                <span class="badge badge-danger">{{ s.status|capitalize }}</span>
+              {% endif %}
+            </td>
+            <td class="text-muted" style="max-width:200px;">{{ s.notes or '—' }}</td>
+            <td style="text-align:right;">
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                onclick="deleteHistorySession({{ s.id }}, '{{ s.exercise_name }}')"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h3>No Saved Workouts Found</h3>
+      <p>{% if exercise_filter or status_filter %}Try clearing your filters or complete a new session.{% else %}Finish a live AI workout session to see it logged here.{% endif %}</p>
+      <a href="{{ url_for('workout.live_workout_page') }}" class="btn btn-primary">Start Live Workout</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function deleteHistorySession(sessionId, exerciseName) {
+    if (!confirm(`Delete this ${exerciseName} workout record from your history?`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/history/${sessionId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        FITAI.toast(data.error || "Could not delete record.", "error");
+        return;
+      }
+      const row = document.getElementById(`history-row-${sessionId}`);
+      if (row) row.remove();
+      FITAI.toast("Workout record deleted.", "success");
+    } catch (err) {
+      FITAI.toast("Network error while deleting record.", "error");
+    }
+  }
+</script>
+{% endblock %}
