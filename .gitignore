@@ -19,3 +19,14 @@ instance/
 # System files
 .DS_Store
 Thumbs.db
+
+# Downloaded model files
+models/*.task
+
+# Compressed virtual environment
+.venv.zip
+
+# Test and coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
