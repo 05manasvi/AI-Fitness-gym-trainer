@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block title %}FITAI — Your Real-Time AI Gym Coach{% endblock %}
+
+{% block shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{{ url_for('auth.index') }}" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+        </svg>
+      </span>
+      <span>FIT<span class="accent-dot">AI</span></span>
+    </a>
+
+    <nav class="public-nav-links" aria-label="Landing Navigation">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#exercises">Exercises</a>
+    </nav>
+
+    <div class="public-nav-actions">
+      {% if g.user %}
+        <a href="{{ url_for('dashboard.dashboard_page') }}" class="btn btn-primary btn-sm">Open Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="padding-top:1rem;">
+      <div class="alerts-stack">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endwith %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="status-dot online"></span>
+        Real-Time MediaPipe Pose Intelligence
+      </div>
+      <h1 class="hero-title">
+        Train Smarter With Your <span class="text-accent">AI Gym Coach</span>
+      </h1>
+      <p class="hero-desc">
+        FITAI turns any webcam into a precision workout tracker. Get real-time skeleton detection,
+        strict full-range repetition counting, set tracking, approximate posture guidance, and real
+        SQLite progress analytics across five essential exercises.
+      </p>
+      <div class="hero-actions">
+        {% if g.user %}
+          <a href="{{ url_for('workout.live_workout_page') }}" class="btn btn-primary btn-lg">Launch Live Coach</a>
+          <a href="{{ url_for('dashboard.dashboard_page') }}" class="btn btn-secondary btn-lg">Go to Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Sign In</a>
+        {% endif %}
+      </div>
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>5 Exercises</strong>
+          <span>Train across five exercise categories</span>
+        </div>
+        <div class="hero-metric">
+          <strong>33 Body Points</strong>
+          <span>Real-time MediaPipe pose tracking</span>
+        </div>
+        <div class="hero-metric">
+          <strong>Live Feedback</strong>
+          <span>Instant workout form guidance</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="AI Pose Skeleton Preview">
+      <div class="hero-pose-frame">
+        <div class="hero-pose-header">
+          <span class="badge badge-lime">
+            <span class="status-dot online"></span>
+            Pose Tracking Preview
+          </span>
+          <span class="mono text-secondary" style="font-size:0.8rem;">SQUATS · SET 1/3</span>
+        </div>
+
+        <svg class="hero-pose-svg" viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stylized squat skeleton diagram">
+          <!-- Reference floor line -->
+          <line x1="28" y1="210" x2="332" y2="210" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="6 6"/>
+          <!-- Angle arc at knee -->
+          <path d="M 197 136 A 26 26 0 0 0 218 164" stroke="#b6ff2e" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="226" y="150" fill="#b6ff2e" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">94°</text>
+          <!-- Skeleton bones -->
+          <g stroke="#b6ff2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="176" y1="48" x2="165" y2="76"/>
+            <line x1="165" y1="76" x2="132" y2="128"/>
+            <line x1="132" y1="128" x2="206" y2="146"/>
+            <line x1="206" y1="146" x2="196" y2="206"/>
+            <line x1="165" y1="76" x2="204" y2="96"/>
+            <line x1="204" y1="96" x2="238" y2="88"/>
+          </g>
+          <!-- Joints -->
+          <g fill="#090a0c" stroke="#f4f6f8" stroke-width="3">
+            <circle cx="176" cy="48" r="10"/>
+            <circle cx="165" cy="76" r="6"/>
+            <circle cx="204" cy="96" r="5"/>
+            <circle cx="238" cy="88" r="5"/>
+            <circle cx="132" cy="128" r="7" fill="#b6ff2e" stroke="#090a0c"/>
+            <circle cx="206" cy="146" r="7" fill="#b6ff2e" stroke="#090a0c"/>
+            <circle cx="196" cy="206" r="6"/>
+          </g>
+          <!-- Corner reticle -->
+          <path d="M18 32V18H32M328 18H342V32M342 208V222H328M32 222H18V208" stroke="rgba(182,255,46,0.45)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="hero-hud-row">
+          <div class="hero-hud-tile">
+            <div class="label">Reps</div>
+            <div class="value">8 / 10</div>
+          </div>
+          <div class="hero-hud-tile">
+            <div class="label">Phase</div>
+            <div class="value">BOTTOM</div>
+          </div>
+          <div class="hero-hud-tile">
+            <div class="label">Guidance</div>
+            <div class="value">GOOD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Core Capabilities</span>
+      <h2 class="section-title">Engineered For Real Workouts</h2>
+      <p class="section-desc">
+        Every metric, graph, and repetition count comes directly from live computer vision and your personal SQLite history.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 8v8m-5-5 5 2 5-2m-4 5-3 5m4-5 3 5"/></svg>
+        </div>
+        <h3>Individual Exercise State Machines</h3>
+        <p>Dedicated biomechanics modules for Squats, Push-ups, Biceps Curls, Shoulder Press, and Lunges with smoothing and hysteresis.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h3>Strict Full-Range Counting</h3>
+        <p>Visibility checks and cycle thresholds prevent partial reps, missing landmarks, or camera jitter from inflating your rep totals.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Live Analytics Dashboard</h3>
+        <p>Track weekly workout activity, exercise distribution, streaks, and total duration using interactive Chart.js visualizations.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Sets, Rest Timers & Controls</h3>
+        <p>Configure target reps, sets, and rest intervals. Pause, resume, reset, skip rest, and save completed sessions cleanly.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Real-Time Form Feedback</h3>
+        <p>Receive clear, approximate landmark-based cues for depth, elbow tuck, plank alignment, overhead lockout, and split stance.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Private Local Accounts</h3>
+        <p>Secure password hashing and local SQLite persistence keep your workout records strictly tied to your account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Workflow</span>
+      <h2 class="section-title">How FITAI Works</h2>
+      <p class="section-desc">Go from sign-up to live AI-coached training in under a minute.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="card step-card">
+        <div class="step-num">STEP 01</div>
+        <h3>Create Account</h3>
+        <p class="text-secondary" style="margin-top:0.4rem;font-size:0.9rem;">Register locally with securely hashed credentials to unlock your personal progress dashboard.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">STEP 02</div>
+        <h3>Pick an Exercise</h3>
+        <p class="text-secondary" style="margin-top:0.4rem;font-size:0.9rem;">Choose from all five supported lifts and set your target repetitions, sets, and rest timer.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">STEP 03</div>
+        <h3>Allow Webcam</h3>
+        <p class="text-secondary" style="margin-top:0.4rem;font-size:0.9rem;">Position your body in view. MediaPipe detects 33 landmarks and renders a live skeleton overlay.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">STEP 04</div>
+        <h3>Save & Improve</h3>
+        <p class="text-secondary" style="margin-top:0.4rem;font-size:0.9rem;">Finish your workout to store real metrics in SQLite and update your dashboard charts instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="exercises">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Supported Movements</span>
+      <h2 class="section-title">Five Essential Exercise Categories</h2>
+      <p class="section-desc">Each lift runs a dedicated landmark analyzer tuned for real movement phases.</p>
+    </div>
+
+    <div class="landing-ex-grid">
+      {% for ex in exercises %}
+      <div class="card card-interactive landing-ex-card">
+        <span class="badge badge-lime" style="width:fit-content;">{{ ex.category }}</span>
+        <h3 style="font-size:1.12rem;">{{ ex.name }}</h3>
+        <p class="text-secondary" style="font-size:0.85rem;">{{ ex.short_description }}</p>
+        <div class="text-muted" style="font-size:0.78rem;margin-top:auto;">{{ ex.muscles }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:1rem;">
+  <div class="container">
+    <div class="cta-banner">
+      <h2 class="section-title" style="margin-bottom:0.65rem;">Ready to Track Every Rep With Precision?</h2>
+      <p class="section-desc" style="margin-bottom:1.6rem;">
+        Start building verified workout history with real-time AI pose detection.
+      </p>
+      {% if g.user %}
+        <a href="{{ url_for('workout.live_workout_page') }}" class="btn btn-primary btn-lg">Start Training Now</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get Started Now</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container footer-inner">
+
+    <div class="brand" style="font-size:1.05rem;">
+      <span class="brand-mark" style="width:28px;height:28px;border-radius:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>
+        </svg>
+      </span>
+      <span>FIT<span class="accent-dot">AI</span></span>
+    </div>
+
+    <div class="footer-contact">
+      <h4>Contact Us</h4>
+      <p>Email: manasvisakhare05@gmail.com</p>
+      <p>GitHub: <a href="https://github.com/05manasvi" target="_blank">Visit GitHub</a></p>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 FITAI. All Rights Reserved.
+    </div>
+
+  </div>
+</footer>
+
+{% endblock %}
