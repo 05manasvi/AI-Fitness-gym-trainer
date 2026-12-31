@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Live AI Coach — FITAI{% endblock %}
+{% block page_title %}Live AI Workout{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('workout.workout_catalog_page') }}" class="btn btn-secondary btn-sm">Change Exercise</a>
+{% endblock %}
+
+{% block content %}
+<div class="workout-toolbar">
+  <div>
+    <h1 style="font-size:1.55rem;" id="selectedExerciseTitle">{{ exercise.name }}</h1>
+    <p class="text-secondary" style="font-size:0.88rem;" id="selectedExerciseTip">{{ exercise.camera_tip }}</p>
+  </div>
+  <div class="status-pills">
+    <span class="badge" id="cameraStatusBadge">
+      <span class="status-dot" id="cameraStatusDot"></span>
+      <span id="cameraStatusText">Camera Off</span>
+    </span>
+    <span class="badge" id="aiStatusBadge">
+      <span class="status-dot" id="aiStatusDot"></span>
+      <span id="aiStatusText">Checking AI...</span>
+    </span>
+    <span class="badge" id="poseStatusBadge">
+      <span class="status-dot" id="poseStatusDot"></span>
+      <span id="poseStatusText">No Pose Detected</span>
+    </span>
+  </div>
+</div>
+
+<!-- Persistent AI / Camera Error Banner -->
+<div id="liveErrorBanner" class="alert alert-error" style="display:none;margin-bottom:1rem;">
+  <span id="liveErrorText"></span>
+  <button type="button" class="alert-close" onclick="document.getElementById('liveErrorBanner').style.display='none'">&times;</button>
+</div>
+
+{% if not detector_status.ready %}
+<div class="alert alert-warning" style="margin-bottom:1rem;">
+  <span>
+    <strong>AI Detector Notice:</strong> {{ detector_status.error }}
+    Webcam preview still works, but live pose tracking requires the MediaPipe model to load cleanly.
+  </span>
+</div>
+{% endif %}
+
+<div class="live-layout">
+  <!-- Webcam Stage -->
+  <section class="card camera-card">
+    <div class="camera-stage" id="cameraStage">
+      <video id="webcamVideo" autoplay playsinline muted></video>
+      <canvas id="skeletonCanvas"></canvas>
+
+      <div class="camera-hud-top">
+        <span class="hud-chip">
+          <span class="status-dot" id="hudRecDot"></span>
+          <span id="hudPhaseText">PHASE: READY</span>
+        </span>
+        <span class="hud-chip mono" id="hudTimer">00:00</span>
+      </div>
+
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <div class="empty-state-icon" style="margin-bottom:0;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <h3>Enable Your Webcam</h3>
+        <p class="text-secondary" style="max-width:340px;font-size:0.9rem;">
+          Grant camera permission so FITAI can detect real-time body landmarks and count valid repetitions.
+        </p>
+        <button type="button" class="btn btn-primary" id="btnEnableCamera">Enable Camera</button>
+      </div>
+
+      <div class="rest-overlay" id="restOverlay">
+        <span class="badge badge-lime">Set Complete — Rest Time</span>
+        <div class="rest-countdown" id="restCountdown">30</div>
+        <p class="text-secondary" id="restNextLabel">Get ready for Set 2</p>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSkipRest">Skip Rest</button>
+      </div>
+    </div>
+
+    <div class="camera-controls">
+      <button type="button" class="btn btn-primary" id="btnStart">Start</button>
+      <button type="button" class="btn btn-warning" id="btnPause" disabled>Pause</button>
+      <button type="button" class="btn btn-secondary" id="btnResume" disabled style="display:none;">Resume</button>
+      <button type="button" class="btn btn-secondary" id="btnReset">Reset</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-danger" id="btnFinish">Finish &amp; Save</button>
+    </div>
+
+    <div style="margin-top:0.95rem;">
+      <div class="feedback-box" id="feedbackBox">
+        <ul class="feedback-list" id="feedbackList">
+          <li>Enable your webcam and press <strong>Start</strong> to receive live landmark guidance.</li>
+        </ul>
+      </div>
+      <p class="feedback-disclaimer">
+        Approximate landmark-based guidance only — not a medical or professional fitness assessment.
+      </p>
+    </div>
+  </section>
+
+  <!-- Telemetry & Controls Sidebar -->
+  <aside class="telemetry-panel">
+    <!-- Exercise & Target Config -->
+    <div class="card">
+      <div class="form-group" style="margin-bottom:0.85rem;">
+        <label class="form-label" for="exerciseSelect">Selected Exercise</label>
+        <select id="exerciseSelect" class="form-control">
+          {% for ex in exercises %}
+            <option value="{{ ex.key }}" {% if ex.key == exercise.key %}selected{% endif %} data-tip="{{ ex.camera_tip }}">
+              {{ ex.name }} — {{ ex.category }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="target-config-grid">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="targetRepsInput">Target Reps</label>
+          <input type="number" id="targetRepsInput" class="form-control mono" min="1" max="100" value="{{ default_reps }}" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="targetSetsInput">Target Sets</label>
+          <input type="number" id="targetSetsInput" class="form-control mono" min="1" max="15" value="{{ default_sets }}" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="restSecondsInput">Rest (sec)</label>
+          <input type="number" id="restSecondsInput" class="form-control mono" min="0" max="180" value="{{ default_rest }}" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Rep Counter & Progress -->
+    <div class="card">
+      <div class="rep-hero">
+        <div class="rep-ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="rep-ring-bg" cx="60" cy="60" r="50" />
+            <circle class="rep-ring-fg" id="repRingFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="rep-ring-label">
+            <span class="rep-ring-value" id="liveRepCount">0</span>
+            <span class="rep-ring-target" id="liveRepTarget">/ {{ default_reps }} reps</span>
+          </div>
+        </div>
+
+        <div class="rep-meta-grid">
+          <div class="mini-stat">
+            <div class="label">Current Set</div>
+            <div class="val" id="liveCurrentSet">1 / {{ default_sets }}</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">Total Reps</div>
+            <div class="val text-accent" id="liveTotalReps">0</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">Duration</div>
+            <div class="val" id="liveDuration">00:00</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">Status</div>
+            <div class="val" id="liveStatusText" style="font-size:0.9rem;">IDLE</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.05rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.35rem;">
+          <span>Rep Cycle Progress</span>
+          <span class="mono" id="cycleProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="cycleProgressBar"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:0.85rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.35rem;">
+          <span>Set Completion</span>
+          <span class="mono" id="setProgressLabel">0 / {{ default_sets }} sets</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="setProgressBar" style="background:linear-gradient(90deg,#34d399 0%,#b6ff2e 100%);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Angles -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:0.7rem;">
+        <h3 class="card-title" style="font-size:0.95rem;">Live Joint Angles</h3>
+        <span class="badge" id="sideUsedBadge">Side: —</span>
+      </div>
+      <div class="angles-row" id="anglesContainer">
+        <div class="angle-chip"><span>Primary</span><strong>—°</strong></div>
+        <div class="angle-chip"><span>Secondary</span><strong>—°</strong></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Save Workout Summary Modal -->
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal-card">
+    <span class="badge badge-lime" style="margin-bottom:0.7rem;">Session Summary</span>
+    <h2 style="font-size:1.5rem;margin-bottom:0.4rem;">Save Workout?</h2>
+    <p class="text-secondary" style="font-size:0.9rem;margin-bottom:1.25rem;">
+      Your actual tracked session data will be saved to SQLite and reflected on your dashboard immediately.
+    </p>
+
+    <div class="detail-list" style="margin-bottom:1.2rem;">
+      <div class="detail-item"><span>Exercise</span><strong id="modalExerciseName">—</strong></div>
+      <div class="detail-item"><span>Total Repetitions</span><strong class="mono text-accent" id="modalTotalReps">0</strong></div>
+      <div class="detail-item"><span>Sets Completed</span><strong class="mono" id="modalTotalSets">0</strong></div>
+      <div class="detail-item"><span>Active Duration</span><strong class="mono" id="modalDuration">00:00</strong></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="sessionNotes">Notes (optional)</label>
+      <input type="text" id="sessionNotes" class="form-control" maxlength="250" placeholder="e.g., Focused on controlled tempo" />
+    </div>
+
+    <div style="display:flex;gap:0.65rem;justify-content:flex-end;margin-top:1.25rem;">
+      <button type="button" class="btn btn-secondary" id="btnCancelSave">Keep Training</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmSave">Save Session</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FITAI_LIVE_CONFIG = {
+    exerciseKey: {{ exercise.key | tojson }},
+    exerciseName: {{ exercise.name | tojson }},
+    defaultReps: {{ default_reps | tojson }},
+    defaultSets: {{ default_sets | tojson }},
+    defaultRest: {{ default_rest | tojson }},
+    detectorStatus: {{ detector_status | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pose_detection.js') }}"></script>
+<script src="{{ url_for('static', filename='js/workout.js') }}"></script>
+{% endblock %}
