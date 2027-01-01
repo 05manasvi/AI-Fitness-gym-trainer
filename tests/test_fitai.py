@@ -1,28 +1,37 @@
 """Systematic automated tests for FITAI backend, DB, auth, and all 5 exercise detectors."""
 
 import math
-import os
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 # Use a temp secret & test DB per test case
-from config import Config
 from app import create_app
+from config import Config
 from detection.base_exercise import (
-    LEFT_ANKLE, LEFT_ELBOW, LEFT_HIP, LEFT_KNEE, LEFT_SHOULDER, LEFT_WRIST,
-    RIGHT_ANKLE, RIGHT_ELBOW, RIGHT_HIP, RIGHT_KNEE, RIGHT_SHOULDER, RIGHT_WRIST,
+    LEFT_ANKLE,
+    LEFT_ELBOW,
+    LEFT_HIP,
+    LEFT_KNEE,
+    LEFT_SHOULDER,
+    LEFT_WRIST,
+    RIGHT_ANKLE,
+    RIGHT_ELBOW,
+    RIGHT_HIP,
+    RIGHT_KNEE,
+    RIGHT_SHOULDER,
+    RIGHT_WRIST,
 )
-from detection.squat import SquatDetector
-from detection.pushup import PushupDetector
 from detection.biceps_curl import BicepsCurlDetector
-from detection.shoulder_press import ShoulderPressDetector
 from detection.lunges import LungesDetector
+from detection.pushup import PushupDetector
 from detection.rep_counter import WorkoutTracker
+from detection.shoulder_press import ShoulderPressDetector
+from detection.squat import SquatDetector
 
 
 def blank_landmarks(vis: float = 0.98):
