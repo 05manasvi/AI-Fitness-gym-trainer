@@ -1,8 +1,9 @@
+
 """Biceps curls detection module using shoulder, elbow, and wrist landmarks."""
 
 from typing import Dict, List, Optional
+
 from detection.base_exercise import (
-    BaseExercise,
     FORM_DISCLAIMER,
     LEFT_ELBOW,
     LEFT_SHOULDER,
@@ -10,6 +11,7 @@ from detection.base_exercise import (
     RIGHT_ELBOW,
     RIGHT_SHOULDER,
     RIGHT_WRIST,
+    BaseExercise,
     all_visible,
     average_visibility,
     calculate_angle,
@@ -18,12 +20,15 @@ from detection.base_exercise import (
 
 
 class BicepsCurlDetector(BaseExercise):
-    """Detects complete biceps curl cycles with elbow-tuck and partial-range feedback."""
+    """Detect complete biceps curl cycles with elbow-tuck and
+    partial-range feedback."""
 
     exercise_key = "biceps_curls"
     exercise_name = "Biceps Curls"
 
-    def __init__(self, thresholds: Optional[Dict] = None, min_visibility: float = 0.55):
+    def __init__(
+        self, thresholds: Optional[Dict] = None, min_visibility: float = 0.55
+    ):
         defaults = {
             "down_elbow_angle": 150.0,
             "up_elbow_angle": 55.0,
@@ -46,47 +51,82 @@ class BicepsCurlDetector(BaseExercise):
         self._reached_top = False
         self._started_curl = False
 
-    def process(self, landmarks: List[Dict], timestamp: Optional[float] = None) -> Dict:
-        left_ok = all_visible(landmarks, (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST), self.min_visibility)
-        right_ok = all_visible(landmarks, (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST), self.min_visibility)
+    def process(
+        self, landmarks: List[Dict], timestamp: Optional[float] = None
+    ) -> Dict:
+        left_ok = all_visible(
+            landmarks, (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST), self.min_visibility
+        )
+        right_ok = all_visible(
+            landmarks, (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST), self.min_visibility
+        )
 
         if not left_ok and not right_ok:
             return self._empty_result(
-                "Shoulder, elbow, or wrist landmarks are missing. Position your upper body clearly in front of the camera."
+                "Shoulder, elbow, or wrist landmarks are missing. "
+                "Position your upper body clearly in front of the camera."
             )
 
         if left_ok and right_ok:
-            l_vis = average_visibility(landmarks, (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST))
-            r_vis = average_visibility(landmarks, (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST))
-            l_angle = calculate_angle(landmarks[LEFT_SHOULDER], landmarks[LEFT_ELBOW], landmarks[LEFT_WRIST])
-            r_angle = calculate_angle(landmarks[RIGHT_SHOULDER], landmarks[RIGHT_ELBOW], landmarks[RIGHT_WRIST])
-            # Track the average when both arms curl in sync, or the more flexed arm if single-arm curling
+            l_vis = average_visibility(
+                landmarks, (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST)
+            )
+            r_vis = average_visibility(
+                landmarks, (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST)
+            )
+            l_angle = calculate_angle(
+                landmarks[LEFT_SHOULDER], landmarks[LEFT_ELBOW], landmarks[LEFT_WRIST]
+            )
+            r_angle = calculate_angle(
+                landmarks[RIGHT_SHOULDER],
+                landmarks[RIGHT_ELBOW],
+                landmarks[RIGHT_WRIST],
+            )
+            # Average synchronized curls; otherwise track the more flexed arm.
             if abs(l_angle - r_angle) > 40:
                 if l_angle < r_angle:
                     raw_elbow = l_angle
-                    upper_arm_swing = calculate_angle_with_vertical(landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER])
+                    upper_arm_swing = calculate_angle_with_vertical(
+                        landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER]
+                    )
                     side_used = "left"
                 else:
                     raw_elbow = r_angle
-                    upper_arm_swing = calculate_angle_with_vertical(landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER])
+                    upper_arm_swing = calculate_angle_with_vertical(
+                        landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER]
+                    )
                     side_used = "right"
             else:
                 raw_elbow = (l_angle + r_angle) / 2.0
                 if l_vis >= r_vis:
-                    upper_arm_swing = calculate_angle_with_vertical(landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER])
+                    upper_arm_swing = calculate_angle_with_vertical(
+                        landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER]
+                    )
                 else:
-                    upper_arm_swing = calculate_angle_with_vertical(landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER])
+                    upper_arm_swing = calculate_angle_with_vertical(
+                        landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER]
+                    )
                 side_used = "both"
         elif left_ok:
-            raw_elbow = calculate_angle(landmarks[LEFT_SHOULDER], landmarks[LEFT_ELBOW], landmarks[LEFT_WRIST])
-            upper_arm_swing = calculate_angle_with_vertical(landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER])
+            raw_elbow = calculate_angle(
+                landmarks[LEFT_SHOULDER], landmarks[LEFT_ELBOW], landmarks[LEFT_WRIST]
+            )
+            upper_arm_swing = calculate_angle_with_vertical(
+                landmarks[LEFT_ELBOW], landmarks[LEFT_SHOULDER]
+            )
             side_used = "left"
         else:
-            raw_elbow = calculate_angle(landmarks[RIGHT_SHOULDER], landmarks[RIGHT_ELBOW], landmarks[RIGHT_WRIST])
-            upper_arm_swing = calculate_angle_with_vertical(landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER])
+            raw_elbow = calculate_angle(
+                landmarks[RIGHT_SHOULDER],
+                landmarks[RIGHT_ELBOW],
+                landmarks[RIGHT_WRIST],
+            )
+            upper_arm_swing = calculate_angle_with_vertical(
+                landmarks[RIGHT_ELBOW], landmarks[RIGHT_SHOULDER]
+            )
             side_used = "right"
 
-        # Upper arm pointing downward corresponds to ~180 deg vs straight up; convert to tilt from straight down
+        # Convert the upper-arm angle to tilt from the downward position.
         swing_from_down = abs(180.0 - upper_arm_swing)
 
         elbow_angle = self.smoother.update("elbow", raw_elbow)
@@ -111,10 +151,14 @@ class BicepsCurlDetector(BaseExercise):
                 self._min_elbow_in_cycle = 180.0
                 self._reached_top = False
                 self._started_curl = False
-                feedback.append("Starting position locked. Curl upward keeping your elbows tucked.")
+                feedback.append(
+                    "Starting position locked. Curl upward keeping your elbows tucked."
+                )
                 feedback_level = "good"
             else:
-                feedback.append("Extend your arms downward to begin tracking biceps curls.")
+                feedback.append(
+                    "Extend your arms downward to begin tracking biceps curls."
+                )
 
         elif self.phase == "down":
             if elbow_angle < down_thr - 12:
@@ -137,12 +181,15 @@ class BicepsCurlDetector(BaseExercise):
                 if self._min_elbow_in_cycle <= partial_thr:
                     partial_detected = True
                     feedback.append(
-                        f"Incomplete curl (min elbow ~{round(self._min_elbow_in_cycle)}°). "
+                        f"Incomplete curl (min elbow "
+                        f"~{round(self._min_elbow_in_cycle)}°). "
                         f"Curl higher past {int(up_thr)}° to count the rep."
                     )
                     feedback_level = "warning"
                 else:
-                    feedback.append("Curl all the way up toward your shoulder for a full rep.")
+                    feedback.append(
+                        "Curl all the way up toward your shoulder for a full rep."
+                    )
                 self.phase = "down"
                 self._started_curl = False
                 self._min_elbow_in_cycle = 180.0
@@ -155,10 +202,14 @@ class BicepsCurlDetector(BaseExercise):
                 if self._can_count_rep(timestamp):
                     self._record_rep(timestamp)
                     rep_completed = True
-                    feedback.append(f"Rep {self.reps} counted! Controlled curl completed.")
+                    feedback.append(
+                        f"Rep {self.reps} counted! Controlled curl completed."
+                    )
                     feedback_level = "good"
                 else:
-                    feedback.append("Control the tempo between curls for accurate counting.")
+                    feedback.append(
+                        "Control the tempo between curls for accurate counting."
+                    )
                     feedback_level = "warning"
                 self.phase = "down"
                 self._reached_top = False
@@ -168,7 +219,9 @@ class BicepsCurlDetector(BaseExercise):
                 self.phase = "lowering"
                 feedback.append("Lowering — extend your elbow fully to count the rep.")
             else:
-                feedback.append("Peak contraction reached. Lower smoothly to finish the rep.")
+                feedback.append(
+                    "Peak contraction reached. Lower smoothly to finish the rep."
+                )
                 feedback_level = "good"
 
         elif self.phase == "lowering":
@@ -176,10 +229,14 @@ class BicepsCurlDetector(BaseExercise):
                 if self._reached_top and self._can_count_rep(timestamp):
                     self._record_rep(timestamp)
                     rep_completed = True
-                    feedback.append(f"Rep {self.reps} counted! Controlled curl completed.")
+                    feedback.append(
+                        f"Rep {self.reps} counted! Controlled curl completed."
+                    )
                     feedback_level = "good"
                 elif self._reached_top:
-                    feedback.append("Control the tempo between curls for accurate counting.")
+                    feedback.append(
+                        "Control the tempo between curls for accurate counting."
+                    )
                     feedback_level = "warning"
                 self.phase = "down"
                 self._reached_top = False
@@ -189,10 +246,15 @@ class BicepsCurlDetector(BaseExercise):
                 self.phase = "top"
                 feedback.append("Now lower your forearms back down.")
             else:
-                feedback.append("Extend your elbows fully at the bottom to finish the rep.")
+                feedback.append(
+                    "Extend your elbows fully at the bottom to finish the rep."
+                )
 
         if swing_angle > max_swing and self.phase in ("curling", "top", "lowering"):
-            feedback.append("Approximate posture tip: keep your elbows closer to your sides to avoid swinging.")
+            feedback.append(
+                "Approximate posture tip: keep your elbows closer to your "
+                "sides to avoid swinging."
+            )
             if feedback_level == "info":
                 feedback_level = "warning"
 

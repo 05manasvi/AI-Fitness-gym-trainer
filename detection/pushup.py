@@ -1,8 +1,8 @@
 """Push-up detection module using shoulder, elbow, wrist, and body-line landmarks."""
 
 from typing import Dict, List, Optional
+
 from detection.base_exercise import (
-    BaseExercise,
     FORM_DISCLAIMER,
     LEFT_ANKLE,
     LEFT_ELBOW,
@@ -14,6 +14,7 @@ from detection.base_exercise import (
     RIGHT_HIP,
     RIGHT_SHOULDER,
     RIGHT_WRIST,
+    BaseExercise,
     all_visible,
     average_visibility,
     calculate_angle,

@@ -1,7 +1,8 @@
 """Dashboard page and real SQLite analytics API routes."""
 
-from datetime import date, timedelta
 import sqlite3
+from datetime import date, timedelta
+
 from flask import Blueprint, jsonify, render_template
 
 from database.db import get_db
@@ -24,7 +25,8 @@ def format_duration(seconds: int) -> str:
 
 
 def compute_user_analytics(user_id: int) -> dict:
-    """Compute dashboard summary, weekly series, exercise distribution, and recent rows from SQLite."""
+    """Compute dashboard summary, weekly series, exercise distribution,
+    and recent rows from SQLite."""
     db = get_db()
 
     totals = db.execute(
@@ -91,14 +93,20 @@ def compute_user_analytics(user_id: int) -> dict:
     ).fetchall()
 
     weekly_map = {row["workout_day"]: row for row in weekly_rows}
-    weekly_workouts = [int(weekly_map[d]["workouts"]) if d in weekly_map else 0 for d in day_keys]
-    weekly_reps = [int(weekly_map[d]["reps"]) if d in weekly_map else 0 for d in day_keys]
+    weekly_workouts = [
+        int(weekly_map[d]["workouts"]) if d in weekly_map else 0 for d in day_keys
+    ]
+    weekly_reps = [
+        int(weekly_map[d]["reps"]) if d in weekly_map else 0 for d in day_keys
+    ]
     weekly_minutes = [
-        round(float(weekly_map[d]["duration_sec"]) / 60.0, 1) if d in weekly_map else 0.0
+        round(float(weekly_map[d]["duration_sec"]) / 60.0, 1)
+        if d in weekly_map
+        else 0.0
         for d in day_keys
     ]
 
-    # Exercise-wise distribution (only exercises with saved workouts or full list zero-filled for clarity)
+    # Exercise-wise distribution, including zero-filled exercises for clarity.
     dist_rows = db.execute(
         """
         SELECT
@@ -186,4 +194,6 @@ def dashboard_stats_api():
         analytics = compute_user_analytics(user["id"])
         return jsonify({"ok": True, "data": analytics})
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error loading dashboard stats: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error loading dashboard stats: {exc}"}
+        ), 500

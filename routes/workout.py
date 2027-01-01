@@ -1,16 +1,22 @@
 """Workout selection, live AI pose tracking APIs, saving, and history routes."""
 
 import base64
-from datetime import datetime
 import sqlite3
 import threading
+from datetime import datetime
 from typing import Dict, Optional
+
 import numpy as np
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from database.db import get_db
 from detection.pose_detector import POSE_CONNECTIONS, PoseDetector
-from detection.rep_counter import EXERCISE_CATALOG, EXERCISE_MAP, WorkoutTracker, get_exercise_info
+from detection.rep_counter import (
+    EXERCISE_CATALOG,
+    EXERCISE_MAP,
+    WorkoutTracker,
+    get_exercise_info,
+)
 from routes.auth import api_login_required, get_current_user, login_required
 from routes.dashboard import format_duration
 
@@ -30,14 +36,24 @@ def get_pose_detector() -> PoseDetector:
         if _pose_detector is None:
             _pose_detector = PoseDetector(
                 model_path=current_app.config["POSE_MODEL_PATH"],
-                min_detection_confidence=current_app.config["MIN_POSE_DETECTION_CONFIDENCE"],
-                min_presence_confidence=current_app.config["MIN_POSE_PRESENCE_CONFIDENCE"],
+                min_detection_confidence=current_app.config[
+                    "MIN_POSE_DETECTION_CONFIDENCE"
+                ],
+                min_presence_confidence=current_app.config[
+                    "MIN_POSE_PRESENCE_CONFIDENCE"
+                ],
                 min_tracking_confidence=current_app.config["MIN_TRACKING_CONFIDENCE"],
             )
         return _pose_detector
 
 
-def _create_tracker(user_id: int, exercise_key: str, target_reps: int, target_sets: int, rest_seconds: int) -> WorkoutTracker:
+def _create_tracker(
+    user_id: int,
+    exercise_key: str,
+    target_reps: int,
+    target_sets: int,
+    rest_seconds: int,
+) -> WorkoutTracker:
     tracker = WorkoutTracker(
         exercise_key=exercise_key,
         target_reps=target_reps,
@@ -152,7 +168,9 @@ def history_page():
     summary = {
         "count": len(sessions_list),
         "reps": sum(s["total_reps"] for s in sessions_list),
-        "duration_formatted": format_duration(sum(s["duration"] for s in sessions_list)),
+        "duration_formatted": format_duration(
+            sum(s["duration"] for s in sessions_list)
+        ),
     }
 
     return render_template(
@@ -169,7 +187,9 @@ def history_page():
 @api_login_required
 def ai_status_api():
     detector = get_pose_detector()
-    return jsonify({"ok": True, "detector": detector.get_status(), "connections": POSE_CONNECTIONS})
+    return jsonify(
+        {"ok": True, "detector": detector.get_status(), "connections": POSE_CONNECTIONS}
+    )
 
 
 @workout_bp.route("/api/exercises")
@@ -185,21 +205,38 @@ def init_session_api():
     data = request.get_json(silent=True) or {}
     exercise_key = str(data.get("exercise_key") or "squats").strip().lower()
     if exercise_key not in EXERCISE_MAP:
-        return jsonify({"ok": False, "error": f"Unknown exercise '{exercise_key}'."}), 400
+        return jsonify(
+            {"ok": False, "error": f"Unknown exercise '{exercise_key}'."}
+        ), 400
 
     try:
-        target_reps = int(data.get("target_reps", current_app.config["DEFAULT_TARGET_REPS"]))
-        target_sets = int(data.get("target_sets", current_app.config["DEFAULT_TARGET_SETS"]))
-        rest_seconds = int(data.get("rest_seconds", current_app.config["DEFAULT_REST_SECONDS"]))
+        target_reps = int(
+            data.get("target_reps", current_app.config["DEFAULT_TARGET_REPS"])
+        )
+        target_sets = int(
+            data.get("target_sets", current_app.config["DEFAULT_TARGET_SETS"])
+        )
+        rest_seconds = int(
+            data.get("rest_seconds", current_app.config["DEFAULT_REST_SECONDS"])
+        )
     except (ValueError, TypeError):
-        return jsonify({"ok": False, "error": "Target reps, sets, and rest duration must be numbers."}), 400
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Target reps, sets, and rest duration must be numbers.",
+            }
+        ), 400
 
-    tracker = _create_tracker(user["id"], exercise_key, target_reps, target_sets, rest_seconds)
-    return jsonify({
-        "ok": True,
-        "state": tracker.get_state(),
-        "detector": get_pose_detector().get_status(),
-    })
+    tracker = _create_tracker(
+        user["id"], exercise_key, target_reps, target_sets, rest_seconds
+    )
+    return jsonify(
+        {
+            "ok": True,
+            "state": tracker.get_state(),
+            "detector": get_pose_detector().get_status(),
+        }
+    )
 
 
 @workout_bp.route("/api/workout/session/control", methods=["POST"])
@@ -213,7 +250,9 @@ def control_session_api():
     if tracker is None:
         exercise_key = str(data.get("exercise_key") or "squats").strip().lower()
         if exercise_key not in EXERCISE_MAP:
-            return jsonify({"ok": False, "error": "No active workout session to control."}), 400
+            return jsonify(
+                {"ok": False, "error": "No active workout session to control."}
+            ), 400
         tracker = _create_tracker(
             user["id"],
             exercise_key,
@@ -233,7 +272,9 @@ def control_session_api():
                 if "rest_seconds" in data:
                     tracker.rest_seconds = max(0, min(300, int(data["rest_seconds"])))
             except (ValueError, TypeError):
-                return jsonify({"ok": False, "error": "Invalid target configuration."}), 400
+                return jsonify(
+                    {"ok": False, "error": "Invalid target configuration."}
+                ), 400
         state = tracker.start()
     elif action == "pause":
         state = tracker.pause()
@@ -265,29 +306,42 @@ def analyze_frame_api():
     try:
         frame = _decode_base64_frame(image_data)
     except ImportError:
-        return jsonify({
-            "ok": False,
-            "error": "OpenCV (opencv-python) is not installed on the server. Run: pip install -r requirements.txt",
-        }), 500
+        return jsonify(
+            {
+                "ok": False,
+                "error": (
+                    "OpenCV (opencv-python) is not installed on the server. "
+                    "Run: pip install -r requirements.txt"
+                ),
+            }
+        ), 500
 
     if frame is None:
-        return jsonify({"ok": False, "error": "Could not decode webcam frame image."}), 400
+        return jsonify(
+            {"ok": False, "error": "Could not decode webcam frame image."}
+        ), 400
 
     detector = get_pose_detector()
     detection = detector.detect(frame)
 
     if not detection["ok"]:
-        return jsonify({
-            "ok": False,
-            "pose_detected": False,
-            "landmarks": [],
-            "connections": POSE_CONNECTIONS,
-            "error": detection["error"],
-            "detector": detector.get_status(),
-        }), 503
+        return jsonify(
+            {
+                "ok": False,
+                "pose_detected": False,
+                "landmarks": [],
+                "connections": POSE_CONNECTIONS,
+                "error": detection["error"],
+                "detector": detector.get_status(),
+            }
+        ), 503
 
     tracker = get_user_tracker(user["id"])
-    if tracker is None or (exercise_key and exercise_key in EXERCISE_MAP and tracker.exercise_key != exercise_key):
+    if tracker is None or (
+        exercise_key
+        and exercise_key in EXERCISE_MAP
+        and tracker.exercise_key != exercise_key
+    ):
         target_key = exercise_key if exercise_key in EXERCISE_MAP else "squats"
         tracker = _create_tracker(
             user["id"],
@@ -299,37 +353,44 @@ def analyze_frame_api():
 
     if not detection["pose_detected"]:
         state = tracker.get_state()
-        return jsonify({
-            "ok": True,
-            "pose_detected": False,
-            "landmarks": [],
-            "connections": POSE_CONNECTIONS,
-            "state": state,
-            "tracking": {
-                "phase": state["workout_status"],
-                "primary_angle": None,
-                "secondary_angle": None,
-                "angles": {},
-                "progress": 0.0,
-                "landmarks_valid": False,
-                "rep_completed": False,
-                "partial_detected": False,
-                "feedback": [
-                    "No body landmarks detected. Ensure good lighting and step back so your body fits in frame."
-                ],
-                "feedback_level": "warning",
-            },
-        })
+        return jsonify(
+            {
+                "ok": True,
+                "pose_detected": False,
+                "landmarks": [],
+                "connections": POSE_CONNECTIONS,
+                "state": state,
+                "tracking": {
+                    "phase": state["workout_status"],
+                    "primary_angle": None,
+                    "secondary_angle": None,
+                    "angles": {},
+                    "progress": 0.0,
+                    "landmarks_valid": False,
+                    "rep_completed": False,
+                    "partial_detected": False,
+                    "feedback": [
+                        (
+                            "No body landmarks detected. Ensure good lighting and "
+                            "step back so your body fits in frame."
+                        )
+                    ],
+                    "feedback_level": "warning",
+                },
+            }
+        )
 
     tracking = tracker.process_landmarks(detection["landmarks"])
-    return jsonify({
-        "ok": True,
-        "pose_detected": True,
-        "landmarks": detection["landmarks"],
-        "connections": POSE_CONNECTIONS,
-        "state": tracker.get_state(),
-        "tracking": tracking,
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "pose_detected": True,
+            "landmarks": detection["landmarks"],
+            "connections": POSE_CONNECTIONS,
+            "state": tracker.get_state(),
+            "tracking": tracking,
+        }
+    )
 
 
 @workout_bp.route("/api/workout/save", methods=["POST"])
@@ -360,20 +421,33 @@ def save_workout_api():
         try:
             total_reps = max(0, int(data.get("total_reps", 0)))
             total_sets = max(0, int(data.get("total_sets", 0)))
-            target_reps = max(1, int(data.get("target_reps", current_app.config["DEFAULT_TARGET_REPS"])))
-            target_sets = max(1, int(data.get("target_sets", current_app.config["DEFAULT_TARGET_SETS"])))
+            target_reps = max(
+                1,
+                int(data.get("target_reps", current_app.config["DEFAULT_TARGET_REPS"])),
+            )
+            target_sets = max(
+                1,
+                int(data.get("target_sets", current_app.config["DEFAULT_TARGET_SETS"])),
+            )
             duration = max(0, int(data.get("duration", 0)))
         except (ValueError, TypeError):
-            return jsonify({"ok": False, "error": "Invalid numeric workout values."}), 400
+            return jsonify(
+                {"ok": False, "error": "Invalid numeric workout values."}
+            ), 400
 
     notes = str(data.get("notes") or "").strip()[:300]
 
     # Do not accidentally pollute history with completely empty sessions
     if total_reps == 0 and duration < 3:
-        return jsonify({
-            "ok": False,
-            "error": "No repetitions or active workout time were recorded yet. Complete at least 1 rep before saving.",
-        }), 400
+        return jsonify(
+            {
+                "ok": False,
+                "error": (
+                    "No repetitions or active workout time were recorded yet. "
+                    "Complete at least 1 rep before saving."
+                ),
+            }
+        ), 400
 
     target_total_reps = target_reps * target_sets
     if total_sets >= target_sets and total_reps >= target_total_reps:
@@ -413,25 +487,32 @@ def save_workout_api():
         db.commit()
         session_id = cursor.lastrowid
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error saving workout: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error saving workout: {exc}"}
+        ), 500
 
     clear_user_tracker(user["id"])
 
-    return jsonify({
-        "ok": True,
-        "message": f"Workout saved! {exercise_name}: {total_reps} reps across {total_sets} set(s).",
-        "session": {
-            "id": session_id,
-            "exercise_key": exercise_key,
-            "exercise_name": exercise_name,
-            "total_reps": total_reps,
-            "total_sets": total_sets,
-            "duration": duration,
-            "duration_formatted": format_duration(duration),
-            "completed_at": completed_at,
-            "status": status,
-        },
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "message": (
+                f"Workout saved! {exercise_name}: "
+                f"{total_reps} reps across {total_sets} set(s)."
+            ),
+            "session": {
+                "id": session_id,
+                "exercise_key": exercise_key,
+                "exercise_name": exercise_name,
+                "total_reps": total_reps,
+                "total_sets": total_sets,
+                "duration": duration,
+                "duration_formatted": format_duration(duration),
+                "completed_at": completed_at,
+                "status": status,
+            },
+        }
+    )
 
 
 @workout_bp.route("/api/history")
@@ -473,7 +554,9 @@ def history_api():
         ]
         return jsonify({"ok": True, "sessions": data})
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error loading history: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error loading history: {exc}"}
+        ), 500
 
 
 @workout_bp.route("/api/history/<int:session_id>", methods=["DELETE"])
@@ -491,4 +574,6 @@ def delete_history_api(session_id: int):
             return jsonify({"ok": False, "error": "Workout record not found."}), 404
         return jsonify({"ok": True, "message": "Workout session deleted."})
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error deleting record: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error deleting record: {exc}"}
+        ), 500

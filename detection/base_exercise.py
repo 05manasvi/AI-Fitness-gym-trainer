@@ -1,11 +1,11 @@
 """Shared landmark math, smoothing, visibility checks, and base exercise class."""
 
-from abc import ABC, abstractmethod
 import math
 import time
+from abc import ABC, abstractmethod
 from typing import Dict, List, Optional, Tuple
-import numpy as np
 
+import numpy as np
 
 # Standard MediaPipe Pose landmark indices
 NOSE = 0

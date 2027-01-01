@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from detection.pose_detector import PoseDetector, POSE_CONNECTIONS
+from detection.pose_detector import POSE_CONNECTIONS, PoseDetector
 
 
 class TestPoseDetector(unittest.TestCase):

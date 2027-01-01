@@ -1,8 +1,10 @@
+
 """Authentication routes: landing, registration, login, logout, and access guards."""
 
-from functools import wraps
 import re
 import sqlite3
+from functools import wraps
+
 from flask import (
     Blueprint,
     flash,
@@ -46,22 +48,28 @@ def get_current_user():
 
 def login_required(view):
     """Protect HTML routes so unauthenticated users are redirected to login."""
+
     @wraps(view)
     def wrapped(*args, **kwargs):
         if get_current_user() is None:
             flash("Please log in to access your FITAI workspace.", "warning")
             return redirect(url_for("auth.login", next=request.path))
         return view(*args, **kwargs)
+
     return wrapped
 
 
 def api_login_required(view):
     """Protect JSON API routes with a clean 401 JSON response."""
+
     @wraps(view)
     def wrapped(*args, **kwargs):
         if get_current_user() is None:
-            return jsonify({"ok": False, "error": "Authentication required. Please log in."}), 401
+            return jsonify(
+                {"ok": False, "error": "Authentication required. Please log in."}
+            ), 401
         return view(*args, **kwargs)
+
     return wrapped
 
 
@@ -99,11 +107,20 @@ def login():
                 (identifier, identifier),
             ).fetchone()
         except sqlite3.Error:
-            flash("A database error occurred while signing in. Please try again.", "error")
+            flash(
+                (
+                    "A database error occurred while creating your account. "
+                    "Please try again."
+                ),
+                "error",
+            )
             return render_template("login.html", identifier=identifier), 500
 
         if user is None or not check_password_hash(user["password_hash"], password):
-            flash("Invalid email/username or password. Please check your credentials.", "error")
+            flash(
+                "Invalid email/username or password. Please check your credentials.",
+                "error",
+            )
             return render_template("login.html", identifier=identifier), 401
 
         session.clear()
@@ -138,7 +155,9 @@ def register():
         if not EMAIL_RE.match(email):
             errors.append("Please enter a valid email address.")
         if not USERNAME_RE.match(username):
-            errors.append("Username must be 3–30 characters (letters, numbers, _, ., or -).")
+            errors.append(
+                "Username must be 3–30 characters (letters, numbers, _, ., or -)."
+            )
         if len(password) < 6:
             errors.append("Password must be at least 6 characters long.")
         if password != confirm_password:
@@ -163,7 +182,10 @@ def register():
                 if existing["email"].lower() == email.lower():
                     flash("An account with this email address already exists.", "error")
                 else:
-                    flash("That username is already taken. Please choose another.", "error")
+                    flash(
+                        "That username is already taken. Please choose another.",
+                        "error",
+                    )
                 return render_template("register.html", form_values=form_values), 409
 
             password_hash = generate_password_hash(password)
@@ -185,7 +207,13 @@ def register():
             flash("An account with that email or username already exists.", "error")
             return render_template("register.html", form_values=form_values), 409
         except sqlite3.Error:
-            flash("A database error occurred while creating your account. Please try again.", "error")
+            flash(
+                (
+                    "A database error occurred while creating your account. "
+                    "Please try again."
+                ),
+                "error",
+            )
             return render_template("register.html", form_values=form_values), 500
 
     return render_template("register.html", form_values={})
@@ -197,6 +225,7 @@ def logout():
     if user_id:
         try:
             from routes.workout import clear_user_tracker
+
             clear_user_tracker(user_id)
         except Exception:
             pass

@@ -1,7 +1,8 @@
 """Database connection and initialization helpers for FITAI."""
 
-from pathlib import Path
 import sqlite3
+from pathlib import Path
+
 from flask import current_app, g
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"

@@ -3,13 +3,12 @@
 import time
 from typing import Dict, List, Optional, Type
 
-from detection.base_exercise import BaseExercise, FORM_DISCLAIMER
+from detection.base_exercise import FORM_DISCLAIMER, BaseExercise
 from detection.biceps_curl import BicepsCurlDetector
 from detection.lunges import LungesDetector
 from detection.pushup import PushupDetector
 from detection.shoulder_press import ShoulderPressDetector
 from detection.squat import SquatDetector
-
 
 EXERCISE_CLASSES: Dict[str, Type[BaseExercise]] = {
     "squats": SquatDetector,

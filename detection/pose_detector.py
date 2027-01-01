@@ -1,8 +1,9 @@
 """MediaPipe Pose Landmarker wrapper with thread-safe frame inference."""
 
-from pathlib import Path
 import threading
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
 import numpy as np
 
 # Standard 33-point MediaPipe Pose skeleton connections for client rendering
