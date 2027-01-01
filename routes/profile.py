@@ -1,6 +1,7 @@
 """User profile page and account management routes."""
 
 import sqlite3
+
 from flask import Blueprint, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -63,16 +64,22 @@ def update_profile_api():
     new_name = str(data.get("name") or "").strip()
 
     if len(new_name) < 2 or len(new_name) > 80:
-        return jsonify({"ok": False, "error": "Name must be between 2 and 80 characters."}), 400
+        return jsonify(
+            {"ok": False, "error": "Name must be between 2 and 80 characters."}
+        ), 400
 
     try:
         db = get_db()
         db.execute("UPDATE users SET name = ? WHERE id = ?", (new_name, user["id"]))
         db.commit()
         session["user_name"] = new_name
-        return jsonify({"ok": True, "name": new_name, "message": "Profile updated successfully."})
+        return jsonify(
+            {"ok": True, "name": new_name, "message": "Profile updated successfully."}
+        )
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error updating profile: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error updating profile: {exc}"}
+        ), 500
 
 
 @profile_bp.route("/api/profile/password", methods=["POST"])
@@ -85,17 +92,29 @@ def change_password_api():
     confirm_password = str(data.get("confirm_password") or "")
 
     if not current_password or not new_password:
-        return jsonify({"ok": False, "error": "Please fill in all password fields."}), 400
+        return jsonify(
+            {"ok": False, "error": "Please fill in all password fields."}
+        ), 400
     if len(new_password) < 6:
-        return jsonify({"ok": False, "error": "New password must be at least 6 characters long."}), 400
+        return jsonify(
+            {"ok": False, "error": "New password must be at least 6 characters long."}
+        ), 400
     if new_password != confirm_password:
-        return jsonify({"ok": False, "error": "New password and confirmation do not match."}), 400
+        return jsonify(
+            {"ok": False, "error": "New password and confirmation do not match."}
+        ), 400
 
     try:
         db = get_db()
-        row = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
-        if row is None or not check_password_hash(row["password_hash"], current_password):
-            return jsonify({"ok": False, "error": "Current password is incorrect."}), 403
+        row = db.execute(
+            "SELECT password_hash FROM users WHERE id = ?", (user["id"],)
+        ).fetchone()
+        if row is None or not check_password_hash(
+            row["password_hash"], current_password
+        ):
+            return jsonify(
+                {"ok": False, "error": "Current password is incorrect."}
+            ), 403
 
         db.execute(
             "UPDATE users SET password_hash = ? WHERE id = ?",
@@ -104,4 +123,6 @@ def change_password_api():
         db.commit()
         return jsonify({"ok": True, "message": "Password changed successfully."})
     except sqlite3.Error as exc:
-        return jsonify({"ok": False, "error": f"Database error changing password: {exc}"}), 500
+        return jsonify(
+            {"ok": False, "error": f"Database error changing password: {exc}"}
+        ), 500
