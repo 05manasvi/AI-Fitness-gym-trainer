@@ -19,4 +19,4 @@ RUN THE WEBSITE
 4. Run: python -m http.server 5500
 5. Visit: http://localhost:5500/LandingPage/
 
-The navigation, page links, profile preview, workout planner, and sample session interactions are available. The original landing page can display optional images and a demo video when you add the corresponding media files to the referenced folders.
+The navigation, page links, profile preview, workout planner and sample session interactions are available. The original landing page can display optional images and a demo video when you add the corresponding media files to the referenced folders.
